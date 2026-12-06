@@ -1,0 +1,302 @@
+{
+  "format": "batch/v1",
+  "questions": [
+    {
+      "question": {
+        "kind": "pbq",
+        "section": "pbqA",
+        "domain": "4.0",
+        "stem": "Investigate an SSH brute-force alert",
+        "template": "sshLog",
+        "payload": {
+          "template": "sshLog",
+          "intro": "A SIEM alert for repeated SSH login failures fired on `web01`. Below is `/var/log/auth.log`.",
+          "log": "analyst@web01:~$ cat /var/log/auth.log\nNov  3 01:48:37 web01 CRON[1834]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)\nNov  3 01:54:17 web01 sshd[1843]: Accepted publickey for adaeze from 10.0.2.15 port 34007 ssh2: ED25519 SHA256:q8fC2v...\nNov  3 01:54:18 web01 sshd[1844]: pam_unix(sshd:session): session opened for user adaeze(uid=1002) by (uid=0)\nNov  3 01:55:09 web01 CRON[1835]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)\nNov  3 01:58:00 web01 sshd[1851]: Invalid user test from 45.155.205.233 port 39663\nNov  3 01:58:01 web01 sshd[1852]: Failed password for invalid user test from 45.155.205.233 port 39663 ssh2\nNov  3 01:58:07 web01 sshd[1853]: Invalid user ftpuser from 45.155.205.233 port 62977\nNov  3 01:58:08 web01 sshd[1854]: Failed password for invalid user ftpuser from 45.155.205.233 port 62977 ssh2\nNov  3 01:58:14 web01 sshd[1855]: Invalid user test from 45.155.205.233 port 39593\nNov  3 01:58:15 web01 sshd[1856]: Failed password for invalid user test from 45.155.205.233 port 39593 ssh2\nNov  3 01:58:19 web01 sshd[1857]: Invalid user test from 45.155.205.233 port 53232\nNov  3 01:58:20 web01 sshd[1858]: Failed password for invalid user test from 45.155.205.233 port 53232 ssh2\nNov  3 01:58:27 web01 sshd[1859]: Invalid user test from 45.155.205.233 port 62152\nNov  3 01:58:28 web01 sshd[1860]: Failed password for invalid user test from 45.155.205.233 port 62152 ssh2\nNov  3 01:58:30 web01 sshd[1861]: Invalid user admin from 45.155.205.233 port 41738\nNov  3 01:58:31 web01 sshd[1862]: Failed password for invalid user admin from 45.155.205.233 port 41738 ssh2\nNov  3 01:58:37 web01 sshd[1863]: Invalid user pi from 45.155.205.233 port 43821\nNov  3 01:58:38 web01 sshd[1864]: Failed password for invalid user pi from 45.155.205.233 port 43821 ssh2\nNov  3 01:58:45 web01 sshd[1865]: Invalid user pi from 45.155.205.233 port 52021\nNov  3 01:58:46 web01 sshd[1866]: Failed password for invalid user pi from 45.155.205.233 port 52021 ssh2\nNov  3 01:58:50 web01 sshd[1867]: Invalid user admin from 45.155.205.233 port 64753\nNov  3 01:58:51 web01 sshd[1868]: Failed password for invalid user admin from 45.155.205.233 port 64753 ssh2\nNov  3 01:58:54 web01 sshd[1869]: Invalid user ftpuser from 45.155.205.233 port 59084\nNov  3 01:58:55 web01 sshd[1870]: Failed password for invalid user ftpuser from 45.155.205.233 port 59084 ssh2\nNov  3 01:58:58 web01 sshd[1871]: Invalid user guest from 45.155.205.233 port 36209\nNov  3 01:58:59 web01 sshd[1872]: Failed password for invalid user guest from 45.155.205.233 port 36209 ssh2\nNov  3 01:59:06 web01 sshd[1873]: Invalid user user from 45.155.205.233 port 60439\nNov  3 01:59:07 web01 sshd[1874]: Failed password for invalid user user from 45.155.205.233 port 60439 ssh2\nNov  3 02:02:13 web01 CRON[1836]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)\nNov  3 02:03:35 web01 sshd[1875]: Failed password for chidi from 102.89.34.12 port 46161 ssh2\nNov  3 02:03:48 web01 sshd[1876]: Failed password for chidi from 102.89.34.12 port 57625 ssh2\nNov  3 02:04:03 web01 sshd[1877]: Accepted password for chidi from 102.89.34.12 port 50167 ssh2\nNov  3 02:09:40 web01 CRON[1837]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)\nNov  3 02:11:55 web01 sshd[1845]: Accepted publickey for adaeze from 10.0.2.15 port 41587 ssh2: ED25519 SHA256:q8fC2v...\nNov  3 02:11:56 web01 sshd[1846]: pam_unix(sshd:session): session opened for user adaeze(uid=1002) by (uid=0)\nNov  3 02:13:00 web01 sshd[1878]: Failed password for backup from 193.32.162.71 port 43069 ssh2\nNov  3 02:13:02 web01 sshd[1879]: Invalid user admin from 193.32.162.71 port 32797\nNov  3 02:13:03 web01 sshd[1880]: Failed password for invalid user admin from 193.32.162.71 port 32797 ssh2\nNov  3 02:13:08 web01 sshd[1881]: Failed password for backup from 193.32.162.71 port 36077 ssh2\nNov  3 02:13:10 web01 sshd[1882]: Invalid user oracle from 193.32.162.71 port 50606\nNov  3 02:13:11 web01 sshd[1883]: Failed password for invalid user oracle from 193.32.162.71 port 50606 ssh2\nNov  3 02:13:13 web01 sshd[1884]: Failed password for backup from 193.32.162.71 port 61467 ssh2\nNov  3 02:13:15 web01 sshd[1885]: Failed password for backup from 193.32.162.71 port 51675 ssh2\nNov  3 02:13:21 web01 sshd[1886]: Invalid user admin from 193.32.162.71 port 50936\nNov  3 02:13:22 web01 sshd[1887]: Failed password for invalid user admin from 193.32.162.71 port 50936 ssh2\nNov  3 02:13:25 web01 sshd[1888]: Failed password for root from 193.32.162.71 port 61886 ssh2\nNov  3 02:13:31 web01 sshd[1889]: Failed password for backup from 193.32.162.71 port 57718 ssh2\nNov  3 02:13:33 web01 sshd[1890]: Failed password for backup from 193.32.162.71 port 62756 ssh2\nNov  3 02:13:37 web01 sshd[1891]: Invalid user oracle from 193.32.162.71 port 30033\nNov  3 02:13:38 web01 sshd[1892]: Failed password for invalid user oracle from 193.32.162.71 port 30033 ssh2\nNov  3 02:13:40 web01 sshd[1893]: Invalid user postgres from 193.32.162.71 port 62039\nNov  3 02:13:41 web01 sshd[1894]: Failed password for invalid user postgres from 193.32.162.71 port 62039 ssh2\nNov  3 02:13:44 web01 sshd[1895]: Invalid user admin from 193.32.162.71 port 33408\nNov  3 02:13:45 web01 sshd[1896]: Failed password for invalid user admin from 193.32.162.71 port 33408 ssh2\nNov  3 02:13:48 web01 sshd[1897]: Failed password for backup from 193.32.162.71 port 59475 ssh2\nNov  3 02:13:51 web01 sshd[1898]: Invalid user ubuntu from 193.32.162.71 port 54887\nNov  3 02:13:52 web01 sshd[1899]: Failed password for invalid user ubuntu from 193.32.162.71 port 54887 ssh2\nNov  3 02:13:57 web01 sshd[1900]: Invalid user admin from 193.32.162.71 port 51076\nNov  3 02:13:58 web01 sshd[1901]: Failed password for invalid user admin from 193.32.162.71 port 51076 ssh2\nNov  3 02:14:03 web01 sshd[1902]: Failed password for root from 193.32.162.71 port 49314 ssh2\nNov  3 02:14:05 web01 sshd[1903]: Invalid user test from 193.32.162.71 port 51177\nNov  3 02:14:06 web01 sshd[1904]: Failed password for invalid user test from 193.32.162.71 port 51177 ssh2\nNov  3 02:14:08 web01 sshd[1905]: Invalid user admin from 193.32.162.71 port 41217\nNov  3 02:14:09 web01 sshd[1906]: Failed password for invalid user admin from 193.32.162.71 port 41217 ssh2\nNov  3 02:14:10 web01 sshd[1907]: Failed password for backup from 193.32.162.71 port 42797 ssh2\nNov  3 02:14:12 web01 sshd[1908]: Invalid user ubuntu from 193.32.162.71 port 42751\nNov  3 02:14:13 web01 sshd[1909]: Failed password for invalid user ubuntu from 193.32.162.71 port 42751 ssh2\nNov  3 02:14:18 web01 sshd[1910]: Invalid user postgres from 193.32.162.71 port 52396\nNov  3 02:14:19 web01 sshd[1911]: Failed password for invalid user postgres from 193.32.162.71 port 52396 ssh2\nNov  3 02:14:23 web01 sshd[1912]: Invalid user ubuntu from 193.32.162.71 port 38717\nNov  3 02:14:24 web01 sshd[1913]: Failed password for invalid user ubuntu from 193.32.162.71 port 38717 ssh2\nNov  3 02:14:27 web01 sshd[1914]: Invalid user admin from 193.32.162.71 port 31929\nNov  3 02:14:28 web01 sshd[1915]: Failed password for invalid user admin from 193.32.162.71 port 31929 ssh2\nNov  3 02:14:29 web01 sshd[1916]: Failed password for backup from 193.32.162.71 port 34844 ssh2\nNov  3 02:14:35 web01 sshd[1917]: Failed password for backup from 193.32.162.71 port 33811 ssh2\nNov  3 02:14:37 web01 sshd[1918]: Invalid user admin from 193.32.162.71 port 41027\nNov  3 02:14:38 web01 sshd[1919]: Failed password for invalid user admin from 193.32.162.71 port 41027 ssh2\nNov  3 02:14:43 web01 sshd[1920]: Failed password for root from 193.32.162.71 port 39812 ssh2\nNov  3 02:14:45 web01 sshd[1921]: Invalid user test from 193.32.162.71 port 50239\nNov  3 02:14:46 web01 sshd[1922]: Failed password for invalid user test from 193.32.162.71 port 50239 ssh2\nNov  3 02:14:51 web01 sshd[1923]: Invalid user ubuntu from 193.32.162.71 port 47984\nNov  3 02:14:52 web01 sshd[1924]: Failed password for invalid user ubuntu from 193.32.162.71 port 47984 ssh2\nNov  3 02:14:55 web01 sshd[1925]: Invalid user test from 193.32.162.71 port 60638\nNov  3 02:14:56 web01 sshd[1926]: Failed password for invalid user test from 193.32.162.71 port 60638 ssh2\nNov  3 02:14:59 web01 sshd[1927]: Invalid user ubuntu from 193.32.162.71 port 52936\nNov  3 02:15:00 web01 sshd[1928]: Failed password for invalid user ubuntu from 193.32.162.71 port 52936 ssh2\nNov  3 02:15:04 web01 sshd[1929]: Failed password for root from 193.32.162.71 port 41771 ssh2\nNov  3 02:15:08 web01 sshd[1930]: Invalid user ubuntu from 193.32.162.71 port 34329\nNov  3 02:15:09 web01 sshd[1931]: Failed password for invalid user ubuntu from 193.32.162.71 port 34329 ssh2\nNov  3 02:15:10 web01 sshd[1932]: Invalid user ubuntu from 193.32.162.71 port 32466\nNov  3 02:15:11 web01 sshd[1933]: Failed password for invalid user ubuntu from 193.32.162.71 port 32466 ssh2\nNov  3 02:15:14 web01 sshd[1934]: Invalid user oracle from 193.32.162.71 port 35984\nNov  3 02:15:15 web01 sshd[1935]: Failed password for invalid user oracle from 193.32.162.71 port 35984 ssh2\nNov  3 02:15:17 web01 sshd[1936]: Invalid user admin from 193.32.162.71 port 53757\nNov  3 02:15:18 web01 sshd[1937]: Failed password for invalid user admin from 193.32.162.71 port 53757 ssh2\nNov  3 02:15:22 web01 sshd[1938]: Invalid user ubuntu from 193.32.162.71 port 33772\nNov  3 02:15:23 web01 sshd[1939]: Failed password for invalid user ubuntu from 193.32.162.71 port 33772 ssh2\nNov  3 02:15:25 web01 sshd[1940]: Failed password for backup from 193.32.162.71 port 62749 ssh2\nNov  3 02:15:31 web01 sshd[1941]: Invalid user test from 193.32.162.71 port 35934\nNov  3 02:15:32 web01 sshd[1942]: Failed password for invalid user test from 193.32.162.71 port 35934 ssh2\nNov  3 02:15:34 web01 sshd[1943]: Invalid user ubuntu from 193.32.162.71 port 64685\nNov  3 02:15:35 web01 sshd[1944]: Failed password for invalid user ubuntu from 193.32.162.71 port 64685 ssh2\nNov  3 02:15:38 web01 sshd[1945]: Invalid user ubuntu from 193.32.162.71 port 63670\nNov  3 02:15:39 web01 sshd[1946]: Failed password for invalid user ubuntu from 193.32.162.71 port 63670 ssh2\nNov  3 02:15:42 web01 sshd[1947]: Invalid user oracle from 193.32.162.71 port 48207\nNov  3 02:15:43 web01 sshd[1948]: Failed password for invalid user oracle from 193.32.162.71 port 48207 ssh2\nNov  3 02:15:47 web01 sshd[1949]: Invalid user postgres from 193.32.162.71 port 36778\nNov  3 02:15:48 web01 sshd[1950]: Failed password for invalid user postgres from 193.32.162.71 port 36778 ssh2\nNov  3 02:15:53 web01 sshd[1951]: Invalid user admin from 193.32.162.71 port 33453\nNov  3 02:15:54 web01 sshd[1952]: Failed password for invalid user admin from 193.32.162.71 port 33453 ssh2\nNov  3 02:15:56 web01 sshd[1953]: Failed password for root from 193.32.162.71 port 34552 ssh2\nNov  3 02:15:58 web01 sshd[1954]: Invalid user ubuntu from 193.32.162.71 port 30428\nNov  3 02:15:59 web01 sshd[1955]: Failed password for invalid user ubuntu from 193.32.162.71 port 30428 ssh2\nNov  3 02:16:03 web01 sshd[1956]: Invalid user ubuntu from 193.32.162.71 port 32063\nNov  3 02:16:04 web01 sshd[1957]: Failed password for invalid user ubuntu from 193.32.162.71 port 32063 ssh2\nNov  3 02:16:07 web01 sshd[1958]: Failed password for root from 193.32.162.71 port 43274 ssh2\nNov  3 02:16:09 web01 sshd[1959]: Invalid user ubuntu from 193.32.162.71 port 41797\nNov  3 02:16:10 web01 sshd[1960]: Failed password for invalid user ubuntu from 193.32.162.71 port 41797 ssh2\nNov  3 02:16:13 web01 sshd[1961]: Failed password for backup from 193.32.162.71 port 49147 ssh2\nNov  3 02:16:17 web01 sshd[1962]: Failed password for backup from 193.32.162.71 port 59892 ssh2\nNov  3 02:16:20 web01 sshd[1963]: Failed password for backup from 193.32.162.71 port 45443 ssh2\nNov  3 02:16:22 web01 sshd[1964]: Failed password for backup from 193.32.162.71 port 56150 ssh2\nNov  3 02:16:27 web01 sshd[1965]: Accepted password for backup from 193.32.162.71 port 58328 ssh2\nNov  3 02:16:28 web01 sshd[1966]: pam_unix(sshd:session): session opened for user backup(uid=1001) by (uid=0)\nNov  3 02:16:48 web01 CRON[1838]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)\nNov  3 02:23:17 web01 CRON[1839]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)\nNov  3 02:30:02 web01 CRON[1840]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)\nNov  3 02:31:01 web01 sshd[1847]: Accepted publickey for adaeze from 10.0.2.15 port 62230 ssh2: ED25519 SHA256:q8fC2v...\nNov  3 02:31:02 web01 sshd[1848]: pam_unix(sshd:session): session opened for user adaeze(uid=1002) by (uid=0)\nNov  3 02:37:03 web01 CRON[1841]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)\nNov  3 02:44:37 web01 CRON[1842]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)\nNov  3 02:49:53 web01 sshd[1849]: Accepted publickey for adaeze from 10.0.2.15 port 30060 ssh2: ED25519 SHA256:q8fC2v...\nNov  3 02:49:54 web01 sshd[1850]: pam_unix(sshd:session): session opened for user adaeze(uid=1002) by (uid=0)",
+          "parts": [
+            {
+              "id": "1a",
+              "prompt": "Source IP address of the brute-force attack?",
+              "kind": "ip",
+              "scored": true
+            },
+            {
+              "id": "1b",
+              "prompt": "Account the attacker successfully logged in to?",
+              "kind": "text",
+              "scored": true
+            },
+            {
+              "id": "1c",
+              "prompt": "Number of `Failed password` entries from that IP?",
+              "kind": "integer",
+              "scored": true
+            },
+            {
+              "id": "1d",
+              "prompt": "Write a one-line command that counts failed logins per source IP.",
+              "kind": "text",
+              "scored": false
+            }
+          ]
+        }
+      },
+      "key": {
+        "parts": {
+          "parts": {
+            "1a": "193.32.162.71",
+            "1b": "backup",
+            "1c": "54"
+          },
+          "practice": {
+            "1d": "grep 'Failed password' auth.log | awk '{print $(NF-3)}' | sort | uniq -c | sort -nr"
+          }
+        },
+        "explanation": "Count failures per source with: grep 'Failed password' /var/log/auth.log | awk '{print $(NF-3)}' | sort | uniq -c | sort -nr. 193.32.162.71 leads with 54 failures (the other sources are a small scanner and a user mistyping a password). Note that grep '193.32.162.71' | wc -l over-counts, because 'Invalid user' lines also contain the IP. Then grep 'Accepted' shows 'Accepted password for backup' from the same IP right after the attempts, so that account is compromised. In a real incident: disable the account, end its sessions, block the IP, and review what the session did."
+      }
+    },
+    {
+      "question": {
+        "kind": "pbq",
+        "section": "pbqA",
+        "domain": "2.0",
+        "stem": "Find insecure services with nmap",
+        "template": "nmap",
+        "payload": {
+          "template": "nmap",
+          "intro": "You scan the in-scope file server to find services that expose credentials or data in cleartext.",
+          "scan": "analyst@kali:~$ nmap -sV 10.0.5.20\nStarting Nmap 7.94 ( https://nmap.org ) at 2026-11-03 09:12 WAT\nNmap scan report for fileserver01 (10.0.5.20)\nHost is up (0.0011s latency).\nNot shown: 993 closed tcp ports (reset)\nPORT     STATE SERVICE      VERSION\n21/tcp   open  ftp          vsftpd 3.0.5\n22/tcp   open  ssh          OpenSSH 9.6p1 Ubuntu 3ubuntu13.5 (Ubuntu Linux; protocol 2.0)\n23/tcp   open  telnet       Linux telnetd\n80/tcp   open  http         nginx 1.24.0 (Ubuntu)\n139/tcp  open  netbios-ssn  Samba smbd 4.6.2\n445/tcp  open  netbios-ssn  Samba smbd 4.6.2\n3306/tcp open  mysql        MySQL 8.0.39-0ubuntu0.24.04.2\nService Info: OS: Linux; CPE: cpe:/o:linux:linux_kernel\n\nService detection performed. Please report any incorrect results at https://nmap.org/submit/ .\nNmap done: 1 IP address (1 host up) scanned in 11.62 seconds",
+          "parts": [
+            {
+              "id": "2a",
+              "prompt": "Port offering a cleartext remote shell that should be disabled?",
+              "kind": "port"
+            },
+            {
+              "id": "2b",
+              "prompt": "Open port administrators should use for remote shell access instead?",
+              "kind": "port"
+            },
+            {
+              "id": "2c",
+              "prompt": "Port transferring files in cleartext that should be replaced with SFTP or FTPS?",
+              "kind": "port"
+            }
+          ]
+        }
+      },
+      "key": {
+        "parts": {
+          "parts": {
+            "2a": "23",
+            "2b": "22",
+            "2c": "21"
+          }
+        },
+        "explanation": "nmap -sV 10.0.5.20 shows telnet on 23 (cleartext shell, replace with SSH on 22) and FTP on 21 (cleartext credentials and files, replace with SFTP over 22 or FTPS). For extra credit in a real report: MySQL on 3306 and SMB on 139/445 should not be reachable from the whole subnet."
+      }
+    },
+    {
+      "question": {
+        "kind": "pbq",
+        "section": "pbqA",
+        "domain": "1.0",
+        "stem": "Verify installer integrity",
+        "template": "hashCheck",
+        "payload": {
+          "template": "hashCheck",
+          "intro": "Installers are staged for rollout. The vendors' published SHA-256 values are in `vendor_hashes.txt`.",
+          "vendorHashes": "analyst@ws-it-07:~/downloads$ cat vendor_hashes.txt\n5bb2bb81f8889bf66be0f825e9defe45b25a6d52adc38082c8a8f56fee8dff02  agent-installer-v4.2.exe\n8316181d9692298ed66e45673a5118844fac09a217eb71cbebdb2332ae49860e  vpn-client-3.1.msi\n6666386a26df62fe5a706bcb5f555297dcb406658c174d450131bd1ff1602bbb  backup-tool-1.8.deb\n1f407cf97d6c6e961ae68e61d62060b3edeb46b9c5ff364ef441ed442775663d  pdf-reader-2026.2.exe",
+          "computed": "analyst@ws-it-07:~/downloads$ sha256sum agent-installer-v4.2.exe vpn-client-3.1.msi backup-tool-1.8.deb pdf-reader-2026.2.exe\n5bb2bb81f8889bf66be0f825e9defe45b25a6d52adc38082c8a8f56fee8dff02  agent-installer-v4.2.exe\n8316181d9692298ed66e45673a5118844fac09a217eb71cbebdb2332ae49860e  vpn-client-3.1.msi\n6666388652ab9ee82931f163e11eb66ca7cb7a8b7a6bfc6bbb093ae6a1602bbb  backup-tool-1.8.deb\n1f407cf97d6c6e961ae68e61d62060b3edeb46b9c5ff364ef441ed442775663d  pdf-reader-2026.2.exe",
+          "parts": [
+            {
+              "id": "3a",
+              "prompt": "Which file failed the integrity check?",
+              "kind": "pick",
+              "choices": [
+                "agent-installer-v4.2.exe",
+                "vpn-client-3.1.msi",
+                "backup-tool-1.8.deb",
+                "pdf-reader-2026.2.exe"
+              ]
+            },
+            {
+              "id": "3b",
+              "prompt": "What should you do with that file?",
+              "kind": "mcq",
+              "options": [
+                {
+                  "id": "A",
+                  "text": "Deploy it, because the other three files passed"
+                },
+                {
+                  "id": "B",
+                  "text": "Quarantine it, report it, and obtain a fresh copy from the vendor's official source, then verify again"
+                },
+                {
+                  "id": "C",
+                  "text": "Rename the file and run sha256sum again"
+                },
+                {
+                  "id": "D",
+                  "text": "Recalculate the vendor's hash and update vendor_hashes.txt to match"
+                }
+              ]
+            },
+            {
+              "id": "3c",
+              "prompt": "Which security goal does comparing hashes confirm?",
+              "kind": "mcq",
+              "options": [
+                {
+                  "id": "A",
+                  "text": "Confidentiality"
+                },
+                {
+                  "id": "B",
+                  "text": "Integrity"
+                },
+                {
+                  "id": "C",
+                  "text": "Availability"
+                },
+                {
+                  "id": "D",
+                  "text": "Non-repudiation"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "key": {
+        "parts": {
+          "parts": {
+            "3a": "backup-tool-1.8.deb",
+            "3b": "B",
+            "3c": "B"
+          }
+        },
+        "explanation": "sha256sum -c vendor_hashes.txt reports backup-tool-1.8.deb: FAILED. Its hash starts and ends with the same characters as the published value, which is a trap for anyone comparing only the first few characters: always compare the full hash (or let -c do it). A mismatch means the file was altered or corrupted, so it must not be deployed. Hashing proves integrity; proving who produced the file needs a digital signature."
+      }
+    },
+    {
+      "question": {
+        "kind": "pbq",
+        "section": "pbqA",
+        "domain": "4.0",
+        "stem": "Harden file permissions and SSH",
+        "template": "permissions",
+        "payload": {
+          "template": "permissions",
+          "intro": "Hardening review of `web01`. Record the fixes you would make.",
+          "listings": "analyst@web01:~$ ls -l /etc\ntotal 24\n-rw-r--r-- 1 root     root            93 Nov  3 09:14 group\n-rw-r--r-- 1 root     root             6 Nov  3 09:14 hostname\n-rw-r--r-- 1 root     root           342 Nov  3 09:14 passwd\n-rw-r--rw- 1 root     shadow         455 Nov  3 09:14 shadow\ndrwxr-xr-x 2 root     root          4096 Nov  3 09:14 ssh\n-r--r----- 1 root     root            66 Nov  3 09:14 sudoers\n\nanalyst@web01:~$ ls -la /home/deploy/.ssh\ntotal 20\ndrwxr-xr-x 2 deploy   deploy        4096 Nov  3 09:14 .\ndrwxr-xr-x 2 deploy   deploy        4096 Nov  3 09:14 ..\n-rw------- 1 deploy   deploy         566 Nov  3 09:14 authorized_keys\n-rw-r--r-- 1 deploy   deploy        2602 Nov  3 09:14 id_rsa\n-rw-r--r-- 1 deploy   deploy         566 Nov  3 09:14 id_rsa.pub",
+          "sshdConfig": "analyst@web01:~$ cat /etc/ssh/sshd_config\n# This is the sshd server system-wide configuration file.\n# See sshd_config(5) for more information.\nInclude /etc/ssh/sshd_config.d/*.conf\n\nPort 22\n#AddressFamily any\n#ListenAddress 0.0.0.0\n\nPermitRootLogin yes\nMaxAuthTries 6\nPubkeyAuthentication yes\nPasswordAuthentication yes\nPermitEmptyPasswords no\nKbdInteractiveAuthentication no\nUsePAM yes\nX11Forwarding yes\nPrintMotd no\nAcceptEnv LANG LC_*\nSubsystem sftp /usr/lib/openssh/sftp-server",
+          "parts": [
+            {
+              "id": "4a",
+              "prompt": "Which file in `/etc` has dangerously permissive permissions?",
+              "kind": "path",
+              "scored": true
+            },
+            {
+              "id": "4b",
+              "prompt": "Octal mode for that file (owner read/write, group read, others nothing)?",
+              "kind": "octal",
+              "scored": true
+            },
+            {
+              "id": "4c",
+              "prompt": "Octal mode for the private key `id_rsa`?",
+              "kind": "octal",
+              "scored": true
+            },
+            {
+              "id": "4d",
+              "prompt": "Which `sshd_config` directive should be set to `no` to block direct root logins?",
+              "kind": "directive",
+              "scored": true
+            }
+          ]
+        }
+      },
+      "key": {
+        "parts": {
+          "parts": {
+            "4a": "/etc/shadow",
+            "4b": "640",
+            "4c": "600",
+            "4d": "PermitRootLogin"
+          }
+        },
+        "explanation": "ls -l /etc shows /etc/shadow as -rw-r--rw-: anyone can read and even modify password hashes. It should be 640 (rw-r-----, root:shadow). The deploy user's private key is -rw-r--r--, readable by every user; SSH keys must be 600. In sshd_config, PermitRootLogin yes should be no (and PasswordAuthentication no would block the kind of brute force in PBQ 1)."
+      }
+    },
+    {
+      "question": {
+        "kind": "pbq",
+        "section": "pbqA",
+        "domain": "3.0",
+        "stem": "Configure the perimeter firewall",
+        "template": "firewall",
+        "payload": {
+          "template": "firewall",
+          "intro": "Rules are processed top to bottom; first match wins. Fill in **Port** and **Action** for each rule.",
+          "requirements": [
+            "Anyone on the internet can reach the website on web01 over HTTPS only.",
+            "The admin LAN can manage web01 over SSH.",
+            "Only web01 can reach the database on db01.",
+            "Everything else is blocked."
+          ],
+          "diagram": "  Internet ──┐\n             ▼\n        [ Firewall ]──► DMZ        web01  10.1.1.10  (HTTPS website)\n             │\n             ├────────► DB zone    db01   10.1.2.20  (MySQL)\n             │\n  Admin LAN 192.168.10.0/24",
+          "rules": [
+            {
+              "source": "Any",
+              "destination": "10.1.1.10",
+              "protocol": "TCP"
+            },
+            {
+              "source": "192.168.10.0/24",
+              "destination": "10.1.1.10",
+              "protocol": "TCP"
+            },
+            {
+              "source": "10.1.1.10",
+              "destination": "10.1.2.20",
+              "protocol": "TCP"
+            },
+            {
+              "source": "Any",
+              "destination": "Any",
+              "protocol": "TCP"
+            }
+          ],
+          "portChoices": ["Any", "22", "23", "80", "443", "3306", "3389"],
+          "actionChoices": ["ALLOW", "DENY"]
+        }
+      },
+      "key": {
+        "parts": {
+          "rules": [
+            {
+              "port": "443",
+              "action": "ALLOW"
+            },
+            {
+              "port": "22",
+              "action": "ALLOW"
+            },
+            {
+              "port": "3306",
+              "action": "ALLOW"
+            },
+            {
+              "port": "Any",
+              "action": "DENY"
+            }
+          ]
+        },
+        "explanation": "Allow only what is needed: HTTPS (443) from anywhere to web01, SSH (22) from the admin LAN to web01, MySQL (3306) only from web01 to db01, and finish with a deny any/any rule (implicit deny). Opening port 80 or 3389, or allowing 3306 from Any, would fail the requirement."
+      }
+    }
+  ]
+}

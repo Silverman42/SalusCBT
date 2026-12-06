@@ -100,6 +100,31 @@ const FUNCTIONS: Record<string, Spec> = {
       key: { correct: ["B"], explanation: "An IDS detects." },
     }),
   },
+  "editor:importBatch": {
+    access: "tutor",
+    args: ({ versionId }) => ({
+      versionId,
+      format: "json",
+      text: JSON.stringify([
+        {
+          question: {
+            kind: "mcq",
+            section: "mcq",
+            domain: "1.0",
+            stem: "S",
+            options: [
+              { id: "A", text: "a" },
+              { id: "B", text: "b" },
+            ],
+            chooseCount: 1,
+          },
+          key: { correct: ["A"], explanation: "E" },
+        },
+      ]),
+      mode: "append",
+      dryRun: true,
+    }),
+  },
   "editor:deleteQuestion": {
     access: "tutor",
     args: ({ versionId, questionId }) => ({ versionId, questionId }),

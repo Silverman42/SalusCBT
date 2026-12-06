@@ -1,0 +1,94 @@
+{
+  "format": "batch/v1",
+  "questions": [
+    {
+      "question": {
+        "kind": "mcq",
+        "section": "mcq",
+        "domain": "2.0",
+        "stem": "An attacker sends a text message that appears to come from the victim's bank and links to a fake login page. What is this attack?",
+        "options": [
+          {
+            "id": "A",
+            "text": "Vishing"
+          },
+          {
+            "id": "B",
+            "text": "Smishing"
+          },
+          {
+            "id": "C",
+            "text": "Whaling"
+          },
+          {
+            "id": "D",
+            "text": "Pharming"
+          }
+        ],
+        "chooseCount": 1
+      },
+      "key": {
+        "correct": ["B"],
+        "explanation": "Smishing is phishing over SMS. Vishing uses voice calls; whaling targets executives; pharming redirects traffic through DNS or hosts files."
+      }
+    },
+    {
+      "question": {
+        "kind": "mcq",
+        "section": "mcq",
+        "domain": "3.0",
+        "stem": "Which TWO controls BEST protect data at rest on a stolen laptop?",
+        "options": [
+          {
+            "id": "A",
+            "text": "Full-disk encryption"
+          },
+          {
+            "id": "B",
+            "text": "TLS 1.3"
+          },
+          {
+            "id": "C",
+            "text": "A BIOS/UEFI password with secure boot"
+          },
+          {
+            "id": "D",
+            "text": "A host-based firewall"
+          },
+          {
+            "id": "E",
+            "text": "Network access control"
+          }
+        ],
+        "chooseCount": 2
+      },
+      "key": {
+        "correct": ["A", "C"],
+        "explanation": "Full-disk encryption keeps the data unreadable without the key, and a firmware password with secure boot stops the attacker booting another OS. TLS protects data in transit; a firewall and NAC protect the network."
+      }
+    },
+    {
+      "question": {
+        "kind": "mcq",
+        "section": "mcq",
+        "domain": "4.0",
+        "stem": "True or false: a vulnerability scan with valid credentials usually finds more issues than an unauthenticated scan.",
+        "options": [
+          {
+            "id": "A",
+            "text": "True"
+          },
+          {
+            "id": "B",
+            "text": "False"
+          }
+        ],
+        "chooseCount": 1
+      },
+      "key": {
+        "correct": ["A"],
+        "explanation": "A credentialed scan can read installed packages, patch levels and local configuration, so it finds more than a scan that only sees open ports."
+      }
+    }
+  ]
+}

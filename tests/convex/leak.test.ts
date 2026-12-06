@@ -133,6 +133,16 @@ const STAFF_ONLY: Record<
     args: (i) => ({ fromVersionId: i.versionId, label: "D" }),
   },
   "editor:getDraft": { role: "tutor", args: (i) => ({ versionId: i.versionId }) },
+  "editor:importBatch": {
+    role: "tutor",
+    args: (i) => ({
+      versionId: i.versionId,
+      format: "json",
+      text: "[]",
+      mode: "append",
+      dryRun: true,
+    }),
+  },
   "editor:saveQuestion": {
     role: "tutor",
     args: (i) => ({
@@ -690,6 +700,7 @@ describe("answer-key leak test (T-209, SE-1)", () => {
           "editor.ts#createDraft", // copies keys into a new draft (tutor)
           "editor.ts#deleteQuestion", // tutor, own draft
           "editor.ts#generate", // tutor, own draft; returns the new key to its author
+          "editor.ts#importBatch", // tutor, own draft; returns counts only
           "editor.ts#keysOf", // saveQuestion / deleteQuestion helper
           "editor.ts#readContent", // createDraft / getDraft helper
           "editor.ts#saveQuestion", // tutor, own draft
@@ -728,6 +739,7 @@ describe("answer-key leak test (T-209, SE-1)", () => {
         [
           "editor.ts#deleteQuestion",
           "editor.ts#generate",
+          "editor.ts#importBatch",
           "editor.ts#keysOf",
           "editor.ts#saveQuestion",
         ].sort(),

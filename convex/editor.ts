@@ -47,10 +47,17 @@ import { writeAudit } from "./lib/audit";
 import { randomToken, randomUint32, sha256Hex } from "./lib/codes";
 import { fail } from "./lib/errors";
 import { requireProfile } from "./lib/guards";
+import {
+  BATCH_TEXT_MAX,
+  parseBatchJson,
+  parseBatchMarkdown,
+  type BatchItem,
+} from "./lib/parser/parseBatch";
 import { norm } from "./marking/normalise";
 import schema from "./schema";
 import type { PbqKey, PbqPayload, PbqTemplate, TextPart } from "../shared/content";
 import {
+  checkValue,
   pbqTemplateValidator,
   validatePayload,
   validatePbqKey,
@@ -549,6 +556,35 @@ async function renumber(ctx: MutationCtx, sections: Record<Section, Doc<"questio
   }
 }
 
+/**
+ * Write `question` at the end of its section (`sections` is updated in place):
+ * a new row, or `replaceId` rewritten. The caller renumbers afterwards and
+ * writes the key. Shared by `saveQuestion` and `importBatch`.
+ */
+async function appendQuestion(
+  ctx: MutationCtx,
+  versionId: Id<"examVersions">,
+  sections: Record<Section, Doc<"questions">[]>,
+  question: CheckedQuestion["question"],
+  replaceId?: Id<"questions">,
+): Promise<Id<"questions">> {
+  const fields = {
+    ...question,
+    versionId,
+    order: (sections[question.section].at(-1)?.order ?? 0) + 1,
+    displayNumber: "", // set by renumber
+  };
+  let questionId: Id<"questions">;
+  if (replaceId) {
+    questionId = replaceId;
+    await ctx.db.replace("questions", questionId, fields);
+  } else {
+    questionId = await ctx.db.insert("questions", fields);
+  }
+  sections[question.section].push({ ...fields, _id: questionId, _creationTime: 0 });
+  return questionId;
+}
+
 async function touch(ctx: MutationCtx, versionId: Id<"examVersions">) {
   await ctx.db.patch("examVersions", versionId, { updatedAt: Date.now() });
 }
@@ -599,20 +635,11 @@ export const saveQuestion = mutation({
         SECTIONS.reduce((n, s) => n + sections[s].length, 0) >= MAX_VERSION_QUESTIONS
       )
         invalid(`version: at most ${MAX_VERSION_QUESTIONS} questions`);
-      const fields = {
-        ...question,
-        versionId: version._id,
-        order: (sections[question.section].at(-1)?.order ?? 0) + 1,
-        displayNumber: "", // set by renumber
-      };
       if (existing) {
         questionId = existing._id;
-        await ctx.db.replace("questions", questionId, fields);
         sections[existing.section] = sections[existing.section].filter((q) => q._id !== questionId);
-      } else {
-        questionId = await ctx.db.insert("questions", fields);
       }
-      sections[question.section].push({ ...fields, _id: questionId, _creationTime: 0 });
+      questionId = await appendQuestion(ctx, version._id, sections, question, existing?._id);
       await renumber(ctx, sections);
       const index = sections[question.section].length - 1;
       displayNumber = displayNumberOf(question.section, index, sections.pbqA.length);
@@ -690,6 +717,164 @@ export const reorder = mutation({
     await renumber(ctx, sections);
     await touch(ctx, version._id);
     return null;
+  },
+});
+
+// ---------------------------------------------------------------------------
+// Batch import: many questions and keys from one Markdown or JSON upload
+// ---------------------------------------------------------------------------
+
+const domainCountValidator = v.object({ domain: domainValidator, points: v.number() });
+
+export const importSummaryValidator = v.object({
+  dryRun: v.boolean(),
+  /** Questions in the upload (added unless `dryRun`). */
+  added: v.number(),
+  /** Questions already in the draft that the import removes (`replace` mode). */
+  removed: v.number(),
+  counts: v.object({ pbqA: v.number(), pbqB: v.number(), mcq: v.number() }),
+  points: v.number(),
+  byDomain: v.array(domainCountValidator),
+  templates: v.array(v.object({ template: pbqTemplateValidator, count: v.number() })),
+  /** Display numbers the new questions got (empty on a dry run). */
+  displayNumbers: v.array(v.string()),
+});
+export type ImportSummary = Infer<typeof importSummaryValidator>;
+
+const where = (item: BatchItem) =>
+  item.line === null ? item.label : `${item.label} (line ${item.line})`;
+
+/**
+ * Parse an upload and run every item through the same checks as
+ * `saveQuestion`. Returns the checked items or every issue found.
+ */
+export function checkBatch(
+  format: "json" | "markdown",
+  text: string,
+): { ok: true; items: CheckedQuestion[] } | { ok: false; issues: string[] } {
+  if (text.length > BATCH_TEXT_MAX)
+    return { ok: false, issues: [`file: must be at most ${BATCH_TEXT_MAX / 1_000_000} MB`] };
+  const parsed = format === "json" ? parseBatchJson(text) : parseBatchMarkdown(text);
+  const issues = parsed.issues.map((i) =>
+    i.line === null ? i.message : `line ${i.line}: ${i.message}`,
+  );
+  const items: CheckedQuestion[] = [];
+  for (const item of parsed.items) {
+    const shape = [
+      ...checkValue(questionInputValidator, item.question, "question"),
+      ...checkValue(keyInputValidator, item.key, "key"),
+    ];
+    if (shape.length > 0) {
+      issues.push(...shape.map((e) => `${where(item)}: ${e.path}: ${e.message}`));
+      continue;
+    }
+    const checked = checkQuestion(item.question as QuestionInput, item.key as KeyInput);
+    if (!checked.ok) issues.push(...checked.issues.map((m) => `${where(item)}: ${m}`));
+    else items.push(checked.value);
+  }
+  if (issues.length > 0) return { ok: false, issues };
+  if (items.length > MAX_VERSION_QUESTIONS)
+    return {
+      ok: false,
+      issues: [`file: has ${items.length} questions, at most ${MAX_VERSION_QUESTIONS}`],
+    };
+  return { ok: true, items };
+}
+
+function summariseBatch(
+  items: CheckedQuestion[],
+): Omit<ImportSummary, "dryRun" | "removed" | "displayNumbers"> {
+  const counts = { pbqA: 0, pbqB: 0, mcq: 0 };
+  const byDomain = new Map<Doc<"questions">["domain"], number>();
+  const templates = new Map<PbqTemplate, number>();
+  let points = 0;
+  for (const { question } of items) {
+    counts[question.section]++;
+    points += question.points;
+    byDomain.set(question.domain, (byDomain.get(question.domain) ?? 0) + question.points);
+    if (question.template)
+      templates.set(question.template, (templates.get(question.template) ?? 0) + 1);
+  }
+  return {
+    added: items.length,
+    counts,
+    points,
+    byDomain: [...byDomain]
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([domain, p]) => ({ domain, points: p })),
+    templates: [...templates].map(([template, count]) => ({ template, count })),
+  };
+}
+
+/**
+ * Add many questions and their answer keys to a draft in one transaction.
+ * `format` says how `text` is written (see `docs/batch-upload.md`): the
+ * mock-exam Markdown layout, or JSON in `saveQuestion`'s shapes (or a seed
+ * file). `mode: "replace"` first removes every question already in the draft.
+ *
+ * Every item is checked first, with `checkQuestion` as in `saveQuestion`; any
+ * problem fails `VALIDATION_FAILED` with all of them and nothing is written.
+ * `dryRun` checks and summarises without writing (the upload preview).
+ * Publishing stays a separate step (`publish` runs the full rule set).
+ */
+export const importBatch = mutation({
+  args: {
+    versionId: v.id("examVersions"),
+    format: v.union(v.literal("json"), v.literal("markdown")),
+    text: v.string(),
+    mode: v.union(v.literal("append"), v.literal("replace")),
+    dryRun: v.boolean(),
+  },
+  returns: importSummaryValidator,
+  handler: async (ctx, args) => {
+    const profile = await requireProfile(ctx, ["tutor"]);
+    const version = await requireEditableDraft(ctx, profile, args.versionId);
+    const checked = checkBatch(args.format, args.text);
+    if (!checked.ok) invalid(...checked.issues);
+    const { items } = checked;
+
+    const sections = await readSections(ctx, version._id);
+    const existing = SECTIONS.flatMap((s) => sections[s]);
+    const removed = args.mode === "replace" ? existing.length : 0;
+    const kept = existing.length - removed;
+    if (kept + items.length > MAX_VERSION_QUESTIONS)
+      invalid(
+        `version: would hold ${kept + items.length} questions, at most ${MAX_VERSION_QUESTIONS}`,
+      );
+    const summary = { ...summariseBatch(items), dryRun: args.dryRun, removed };
+    if (args.dryRun) return { ...summary, displayNumbers: [] };
+
+    if (args.mode === "replace") {
+      // The caller's preview attempts lose their answers to the old questions.
+      for (const attempt of await previewsOf(ctx, profile._id, version._id)) {
+        const responses = await ctx.db
+          .query("responses")
+          .withIndex("by_attempt_question", (q) => q.eq("attemptId", attempt._id))
+          .take(MAX_VERSION_QUESTIONS + 1);
+        for (const r of responses) await ctx.db.delete("responses", r._id);
+      }
+      for (const question of existing) {
+        for (const key of await keysOf(ctx, question._id))
+          await ctx.db.delete("answerKeys", key._id);
+        await ctx.db.delete("questions", question._id);
+      }
+      for (const s of SECTIONS) sections[s] = [];
+    }
+
+    const added: Id<"questions">[] = [];
+    for (const { question, key } of items) {
+      const questionId = await appendQuestion(ctx, version._id, sections, question);
+      await ctx.db.insert("answerKeys", { ...key, questionId, versionId: version._id });
+      added.push(questionId);
+    }
+    await renumber(ctx, sections);
+    await touch(ctx, version._id);
+
+    const numberOf = new Map<Id<"questions">, string>();
+    const setACount = sections.pbqA.length;
+    for (const s of SECTIONS)
+      sections[s].forEach((q, i) => numberOf.set(q._id, displayNumberOf(s, i, setACount)));
+    return { ...summary, displayNumbers: added.map((id) => numberOf.get(id)!) };
   },
 });
 

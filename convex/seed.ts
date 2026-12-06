@@ -27,7 +27,7 @@ import {
   validatePbqKey,
 } from "../shared/validate";
 import type { PbqPayload } from "../shared/content";
-import type { SeedExam } from "../scripts/lib/types";
+import type { SeedExam } from "./lib/parser/types";
 
 /** QA-5: the app makes no claim to be an official CompTIA exam. */
 export const DEFAULT_EXAM_TITLE = "Security+ style practice exam (SY0-701)";

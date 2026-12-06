@@ -309,6 +309,33 @@ const ROWS: Row[] = [
     asAdmin: ADMIN_ON_TUTOR_DRAFT,
   },
   {
+    path: "editor:importBatch",
+    args: (w) => ({
+      versionId: w.draftA,
+      format: "json",
+      text: JSON.stringify([
+        {
+          question: {
+            kind: "mcq",
+            section: "mcq",
+            domain: "1.0",
+            stem: "S",
+            options: [
+              { id: "A", text: "a" },
+              { id: "B", text: "b" },
+            ],
+            chooseCount: 1,
+          },
+          key: { correct: ["A"], explanation: "E" },
+        },
+      ]),
+      mode: "append",
+      dryRun: true,
+    }),
+    asA: ok,
+    asAdmin: ADMIN_ON_TUTOR_DRAFT,
+  },
+  {
     path: "editor:deleteQuestion",
     args: (w) => ({ versionId: w.draftA, questionId: w.mcqIds[0] }),
     asA: ok,

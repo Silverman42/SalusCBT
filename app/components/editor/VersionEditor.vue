@@ -138,6 +138,16 @@ function onSaved(questionId: string) {
   selectedId.value = questionId;
 }
 
+// --------------------------------------------------------------- importing
+
+const importOpen = ref(false);
+
+function onImported() {
+  // Show the list from the top; the import may have replaced the selection.
+  formDirty.value = false;
+  selectedId.value = null;
+}
+
 // ------------------------------------------------------------- reordering
 
 const reorderAction = useEditorAction();
@@ -349,6 +359,15 @@ const subtitle = computed(() =>
             }}
           </button>
         </div>
+        <UButton
+          v-if="editable"
+          color="neutral"
+          variant="outline"
+          icon="i-lucide-file-up"
+          label="Import questions"
+          class="justify-center self-start font-semibold xl:self-auto"
+          @click="importOpen = true"
+        />
         <UButton
           v-if="version.authored"
           color="neutral"
@@ -646,6 +665,14 @@ const subtitle = computed(() =>
         confirm-label="Discard changes"
         cancel-label="Keep editing"
         @confirm="confirmDiscard"
+      />
+
+      <EditorBatchImportDialog
+        v-if="editable"
+        v-model:open="importOpen"
+        :version-id="versionId"
+        :question-count="entries.length"
+        @imported="onImported"
       />
 
       <EditorNewDraftDialog
